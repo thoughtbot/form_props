@@ -6,7 +6,7 @@ module FormProps
       private
 
       def format_date(value)
-        value&.strftime("%Y-W%V")
+        value&.strftime("%G-W%V")
       end
 
       def field_type
