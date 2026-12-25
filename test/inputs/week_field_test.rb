@@ -100,4 +100,58 @@ class WeekFieldTest < ActionView::TestCase
 
     assert_equal(JSON.parse(result)["inputs"]["writtenOn"], expected)
   end
+
+  def test_week_field_early_january_in_previous_week_year
+    @post.written_on = Date.new(2027, 1, 1)
+
+    form_props(model: @post) do |f|
+      f.week_field(:written_on)
+    end
+
+    result = json.result!.strip
+    expected = {
+      "type" => "week",
+      "defaultValue" => "2026-W53",
+      "name" => "post[written_on]",
+      "id" => "post_written_on"
+    }
+
+    assert_equal(JSON.parse(result)["inputs"]["writtenOn"], expected)
+  end
+
+  def test_week_field_late_december_in_next_week_year
+    @post.written_on = Date.new(2025, 12, 29)
+
+    form_props(model: @post) do |f|
+      f.week_field(:written_on)
+    end
+
+    result = json.result!.strip
+    expected = {
+      "type" => "week",
+      "defaultValue" => "2026-W01",
+      "name" => "post[written_on]",
+      "id" => "post_written_on"
+    }
+
+    assert_equal(JSON.parse(result)["inputs"]["writtenOn"], expected)
+  end
+
+  def test_week_field_min_and_max_at_week_year_boundaries
+    form_props(model: @post) do |f|
+      f.week_field(:written_on, min: Date.new(2025, 12, 29), max: "2027-01-03")
+    end
+
+    result = json.result!.strip
+    expected = {
+      "type" => "week",
+      "defaultValue" => "2004-W25",
+      "min" => "2026-W01",
+      "max" => "2026-W53",
+      "name" => "post[written_on]",
+      "id" => "post_written_on"
+    }
+
+    assert_equal(JSON.parse(result)["inputs"]["writtenOn"], expected)
+  end
 end
